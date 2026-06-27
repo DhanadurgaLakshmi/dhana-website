@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <style>
+        :root {
+            --bg: #f4efe7;
+            --card: #fff9f0;
+            --ink: #1f2937;
+            --accent: #0f766e;
+            --accent-strong: #115e59;
+            --win: #166534;
+            --lose: #b91c1c;
+            --draw: #9a3412;
+            --border: #d9cbb7;
+            --shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(15, 118, 110, 0.2), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(154, 52, 18, 0.2), transparent 30%),
+                linear-gradient(135deg, #efe4d4, var(--bg));
+            display: grid;
+            place-items: center;
+            padding: 20px;
+        }
+
+        .game {
+            width: min(780px, 100%);
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 24px;
+            animation: rise 420ms ease-out;
+        }
+
+        h1 {
+            margin: 0;
+            text-align: center;
+            font-size: clamp(1.7rem, 4vw, 2.6rem);
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            margin: 10px 0 24px;
+            text-align: center;
+            color: #374151;
+            font-size: 1rem;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            background: #fff;
+        }
+
+        .score-card p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #4b5563;
+        }
+
+        .score {
+            display: block;
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--accent-strong);
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .choice-btn {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 8px;
+            background: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--ink);
+            cursor: pointer;
+            transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(17, 94, 89, 0.15);
+            background: #f0fdfa;
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            background: #fff;
+            text-align: center;
+        }
+
+        .result p {
+            margin: 4px 0;
+        }
+
+        .status {
+            font-size: 1.1rem;
+            font-weight: 700;
+            min-height: 1.5em;
+        }
+
+        .status.win {
+            color: var(--win);
+        }
+
+        .status.lose {
+            color: var(--lose);
+        }
+
+        .status.draw {
+            color: var(--draw);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 18px;
+        }
+
+        .reset-btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 18px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 120ms ease, transform 120ms ease;
+        }
+
+        .reset-btn:hover {
+            background: var(--accent-strong);
+            transform: translateY(-1px);
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.99);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .game {
+                padding: 18px;
+            }
+
+            .scoreboard,
+            .choices {
+                grid-template-columns: 1fr;
+            }
+
+            .choice-btn {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="game" aria-live="polite">
+        <h1>Rock Paper Scissors</h1>
+        <p class="subtitle">Choose your move and beat the computer.</p>
+
+        <section class="scoreboard" aria-label="Scoreboard">
+            <article class="score-card">
+                <p>You</p>
+                <span id="playerScore" class="score">0</span>
+            </article>
+            <article class="score-card">
+                <p>Computer</p>
+                <span id="computerScore" class="score">0</span>
+            </article>
+            <article class="score-card">
+                <p>Draws</p>
+                <span id="drawScore" class="score">0</span>
+            </article>
+        </section>
+
+        <section class="choices" aria-label="Choices">
+            <button class="choice-btn" data-choice="rock" type="button">Rock</button>
+            <button class="choice-btn" data-choice="paper" type="button">Paper</button>
+            <button class="choice-btn" data-choice="scissors" type="button">Scissors</button>
+        </section>
+
+        <section class="result" aria-label="Round result">
+            <p id="roundText">Start the game by selecting a move.</p>
+            <p id="statusText" class="status">Good luck.</p>
+        </section>
+
+        <div class="controls">
+            <button id="resetBtn" class="reset-btn" type="button">Reset Score</button>
+        </div>
+    </main>
+
+    <script>
+        const choices = ["rock", "paper", "scissors"];
+        const score = {
+            player: 0,
+            computer: 0,
+            draw: 0
+        };
+
+        const playerScoreEl = document.getElementById("playerScore");
+        const computerScoreEl = document.getElementById("computerScore");
+        const drawScoreEl = document.getElementById("drawScore");
+        const roundTextEl = document.getElementById("roundText");
+        const statusTextEl = document.getElementById("statusText");
+        const choiceButtons = document.querySelectorAll(".choice-btn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        function getComputerChoice() {
+            const randomIndex = Math.floor(Math.random() * choices.length);
+            return choices[randomIndex];
+        }
+
+        function getRoundOutcome(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) {
+                return "draw";
+            }
+
+            const winMap = {
+                rock: "scissors",
+                paper: "rock",
+                scissors: "paper"
+            };
+
+            return winMap[playerChoice] === computerChoice ? "win" : "lose";
+        }
+
+        function titleCase(value) {
+            return value.charAt(0).toUpperCase() + value.slice(1);
+        }
+
+        function updateScoreboard() {
+            playerScoreEl.textContent = String(score.player);
+            computerScoreEl.textContent = String(score.computer);
+            drawScoreEl.textContent = String(score.draw);
+        }
+
+        function setStatus(result) {
+            statusTextEl.className = "status";
+
+            if (result === "win") {
+                statusTextEl.textContent = "You win this round!";
+                statusTextEl.classList.add("win");
+                return;
+            }
+
+            if (result === "lose") {
+                statusTextEl.textContent = "Computer wins this round.";
+                statusTextEl.classList.add("lose");
+                return;
+            }
+
+            statusTextEl.textContent = "Round is a draw.";
+            statusTextEl.classList.add("draw");
+        }
+
+        function playRound(playerChoice) {
+            const computerChoice = getComputerChoice();
+            const result = getRoundOutcome(playerChoice, computerChoice);
+
+            if (result === "win") {
+                score.player += 1;
+            } else if (result === "lose") {
+                score.computer += 1;
+            } else {
+                score.draw += 1;
+            }
+
+            roundTextEl.textContent = "You chose " + titleCase(playerChoice) +
+                ", computer chose " + titleCase(computerChoice) + ".";
+
+            setStatus(result);
+            updateScoreboard();
+        }
+
+        function resetScores() {
+            score.player = 0;
+            score.computer = 0;
+            score.draw = 0;
+            roundTextEl.textContent = "Start the game by selecting a move.";
+            statusTextEl.textContent = "Good luck.";
+            statusTextEl.className = "status";
+            updateScoreboard();
+        }
+
+        choiceButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                const selectedChoice = button.getAttribute("data-choice");
+                if (!selectedChoice) {
+                    return;
+                }
+                playRound(selectedChoice);
+            });
+        });
+
+        resetBtn.addEventListener("click", resetScores);
+    </script>
+</body>
+</html>
